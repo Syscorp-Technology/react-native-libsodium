@@ -185,6 +185,15 @@ namespace ReactNativeLibsodium
 
     void installLibsodium(jsi::Runtime &jsiRuntime)
     {
+        // libsodium requires sodium_init() before any other function: it picks the fastest safe
+        // code for this processor and prepares the random generator. Calling it again is safe
+        // (returns 1), for example after a JavaScript reload. If it fails (-1), nothing is
+        // installed, so every call from JavaScript throws instead of running uninitialised.
+        if (sodium_init() < 0)
+        {
+            return;
+        }
+
         jsiRuntime.global().setProperty(jsiRuntime, "jsi_crypto_secretbox_KEYBYTES", static_cast<int>(crypto_secretbox_KEYBYTES));
         jsiRuntime.global().setProperty(jsiRuntime, "jsi_crypto_secretbox_NONCEBYTES", static_cast<int>(crypto_secretbox_NONCEBYTES));
         jsiRuntime.global().setProperty(jsiRuntime, "jsi_crypto_pwhash_SALTBYTES", static_cast<int>(crypto_pwhash_SALTBYTES));

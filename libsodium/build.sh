@@ -4,8 +4,8 @@
 script_dir=$( cd -- "$( dirname -- "${BASH_SOURCE[0]}" )" &> /dev/null && pwd )
 cd $script_dir
 
-source_file='libsodium-1.0.21-stable.tar.gz'
-source_dir='libsodium-stable'
+source_file='libsodium-1.0.22.tar.gz'
+source_dir='libsodium-1.0.22'
 build_dir='build'
 
 # download and verify the source
@@ -22,7 +22,7 @@ cd $source_dir
 current_platform=`uname`
 
 if [ "$current_platform" == 'Darwin' ]; then
-  LIBSODIUM_MINIMAL_BUILD=1 IOS_VERSION_MIN=15.1.0 dist-build/apple-xcframework.sh
+  IOS_VERSION_MIN=15.1.0 ../build-ios.sh || exit 1
 fi
 
 NDK_PLATFORM=android-21 dist-build/android-armv7-a.sh
