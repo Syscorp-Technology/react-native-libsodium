@@ -25,10 +25,19 @@ if [ "$current_platform" == 'Darwin' ]; then
   IOS_VERSION_MIN=15.1.0 ../build-ios.sh || exit 1
 fi
 
-NDK_PLATFORM=android-21 dist-build/android-armv7-a.sh
-NDK_PLATFORM=android-21 dist-build/android-armv8-a.sh
-NDK_PLATFORM=android-21 dist-build/android-x86.sh
-NDK_PLATFORM=android-21 dist-build/android-x86_64.sh
+# The NDK's own archive tools: the Mac's ar and ranlib silently make empty archives from Android
+# code, and libsodium.so then misses functions and cannot be loaded on the phone.
+# --no-undefined stops the build if anything is missing.
+(
+  host_tag="$(uname | tr '[:upper:]' '[:lower:]')-x86_64"
+  ndk_bin="$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/$host_tag/bin"
+  export AR="$ndk_bin/llvm-ar" RANLIB="$ndk_bin/llvm-ranlib" NM="$ndk_bin/llvm-nm" STRIP="$ndk_bin/llvm-strip"
+  export LDFLAGS="-Wl,--no-undefined" NDK_PLATFORM=android-21
+  for arch in armv7-a armv8-a x86 x86_64
+  do
+    dist-build/android-$arch.sh || exit 1
+  done
+) || exit 1
 
 cd ..
 
