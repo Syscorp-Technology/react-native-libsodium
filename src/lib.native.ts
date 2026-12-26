@@ -92,6 +92,18 @@ declare global {
     publicKey: ArrayBuffer;
     secretKey: ArrayBuffer;
   };
+  function jsi_crypto_kem_keypair(): {
+    publicKey: ArrayBuffer;
+    secretKey: ArrayBuffer;
+  };
+  function jsi_crypto_kem_enc(publicKey: ArrayBuffer): {
+    ciphertext: ArrayBuffer;
+    sharedSecret: ArrayBuffer;
+  };
+  function jsi_crypto_kem_dec(
+    ciphertext: ArrayBuffer,
+    secretKey: ArrayBuffer
+  ): ArrayBuffer;
   function jsi_crypto_box_seed_keypair(seed: ArrayBuffer): {
     publicKey: ArrayBuffer;
     secretKey: ArrayBuffer;
@@ -372,6 +384,41 @@ export function crypto_box_keypair(outputFormat: OutputFormat): unknown {
     publicKey: convertToOutputFormat(result.publicKey, outputFormat),
     privateKey: convertToOutputFormat(result.secretKey, outputFormat),
   };
+}
+
+/** libsodium's default KEM, X-Wing: X25519 and ML-KEM-768 (libsodium 1.0.22). */
+export function crypto_kem_keypair(): {
+  publicKey: Uint8Array;
+  privateKey: Uint8Array;
+} {
+  const result = global.jsi_crypto_kem_keypair();
+  return {
+    publicKey: new Uint8Array(result.publicKey),
+    privateKey: new Uint8Array(result.secretKey),
+  };
+}
+
+export function crypto_kem_enc(publicKey: Uint8Array): {
+  ciphertext: Uint8Array;
+  sharedSecret: Uint8Array;
+} {
+  const result = global.jsi_crypto_kem_enc(toArrayBuffer(publicKey));
+  return {
+    ciphertext: new Uint8Array(result.ciphertext),
+    sharedSecret: new Uint8Array(result.sharedSecret),
+  };
+}
+
+export function crypto_kem_dec(
+  ciphertext: Uint8Array,
+  privateKey: Uint8Array
+): Uint8Array {
+  return new Uint8Array(
+    global.jsi_crypto_kem_dec(
+      toArrayBuffer(ciphertext),
+      toArrayBuffer(privateKey)
+    )
+  );
 }
 
 export function crypto_box_seed_keypair(
@@ -888,6 +935,9 @@ export default {
   crypto_box_easy,
   crypto_box_seed_keypair,
   crypto_box_keypair,
+  crypto_kem_dec,
+  crypto_kem_enc,
+  crypto_kem_keypair,
   crypto_box_NONCEBYTES,
   crypto_box_open_easy,
   crypto_box_PUBLICKEYBYTES,

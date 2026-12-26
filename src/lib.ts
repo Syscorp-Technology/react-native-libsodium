@@ -37,6 +37,16 @@ import type {
   Uint8ArrayOutputFormat,
 } from 'libsodium-wrappers';
 
+// In libsodium-wrappers 0.8.4, but not in its type definitions.
+type Kem = {
+  crypto_kem_keypair(): { publicKey: Uint8Array; privateKey: Uint8Array };
+  crypto_kem_enc(publicKey: Uint8Array): {
+    ciphertext: Uint8Array;
+    sharedSecret: Uint8Array;
+  };
+  crypto_kem_dec(ciphertext: Uint8Array, privateKey: Uint8Array): Uint8Array;
+};
+
 let isLoadSumoVersion = false;
 
 export const loadSumoVersion = () => {
@@ -157,6 +167,9 @@ export const ready = new Promise<void>(async (resolve) => {
   crypto_box_easy = lib.crypto_box_easy;
   crypto_box_easy_afternm = lib.crypto_box_easy_afternm;
   crypto_box_keypair = lib.crypto_box_keypair;
+  crypto_kem_dec = (lib as unknown as Kem).crypto_kem_dec;
+  crypto_kem_enc = (lib as unknown as Kem).crypto_kem_enc;
+  crypto_kem_keypair = (lib as unknown as Kem).crypto_kem_keypair;
   crypto_box_seed_keypair = lib.crypto_box_seed_keypair;
   crypto_box_open_detached = lib.crypto_box_open_detached;
   crypto_box_open_easy = lib.crypto_box_open_easy;
@@ -411,6 +424,9 @@ export let crypto_box_detached = sodium.crypto_box_detached;
 export let crypto_box_easy = sodium.crypto_box_easy;
 export let crypto_box_easy_afternm = sodium.crypto_box_easy_afternm;
 export let crypto_box_keypair = sodium.crypto_box_keypair;
+export let crypto_kem_dec = (sodium as unknown as Kem).crypto_kem_dec;
+export let crypto_kem_enc = (sodium as unknown as Kem).crypto_kem_enc;
+export let crypto_kem_keypair = (sodium as unknown as Kem).crypto_kem_keypair;
 export let crypto_box_open_detached = sodium.crypto_box_open_detached;
 export let crypto_box_open_easy = sodium.crypto_box_open_easy;
 export let crypto_box_open_easy_afternm = sodium.crypto_box_open_easy_afternm;

@@ -480,6 +480,97 @@ namespace ReactNativeLibsodium
 
         jsiRuntime.global().setProperty(jsiRuntime, "jsi_crypto_box_keypair", std::move(jsi_crypto_box_keypair));
 
+        // libsodium's default KEM: X-Wing (X25519 and ML-KEM-768), libsodium 1.0.22 and newer.
+        auto jsi_crypto_kem_keypair = jsi::Function::createFromHostFunction(
+            jsiRuntime,
+            jsi::PropNameID::forUtf8(jsiRuntime, "jsi_crypto_kem_keypair"),
+            0,
+            [](jsi::Runtime &runtime, const jsi::Value &thisValue, const jsi::Value *arguments, size_t count) -> jsi::Value
+            {
+                std::vector<uint8_t> publicKey(crypto_kem_PUBLICKEYBYTES);
+                std::vector<uint8_t> secretKey(crypto_kem_SECRETKEYBYTES);
+                int result = crypto_kem_keypair(publicKey.data(), secretKey.data());
+                throwOnBadResult("crypto_kem_keypair", runtime, result);
+
+                auto object = jsi::Object(runtime);
+                object.setProperty(runtime, "publicKey", arrayBufferAsObject(runtime, publicKey));
+                object.setProperty(runtime, "secretKey", arrayBufferAsObject(runtime, secretKey));
+                sodium_memzero(secretKey.data(), secretKey.size());
+                return object;
+            });
+
+        jsiRuntime.global().setProperty(jsiRuntime, "jsi_crypto_kem_keypair", std::move(jsi_crypto_kem_keypair));
+
+        auto jsi_crypto_kem_enc = jsi::Function::createFromHostFunction(
+            jsiRuntime,
+            jsi::PropNameID::forUtf8(jsiRuntime, "jsi_crypto_kem_enc"),
+            1,
+            [](jsi::Runtime &runtime, const jsi::Value &thisValue, const jsi::Value *arguments, size_t count) -> jsi::Value
+            {
+                const std::string functionName = "crypto_kem_enc";
+
+                std::string publicKeyArgumentName = "publicKey";
+                unsigned int publicKeyArgumentPosition = 0;
+                validateIsArrayBuffer(functionName, runtime, arguments[publicKeyArgumentPosition], publicKeyArgumentName, true);
+
+                auto publicKey = arguments[publicKeyArgumentPosition].asObject(runtime).getArrayBuffer(runtime);
+                if (publicKey.length(runtime) != crypto_kem_PUBLICKEYBYTES)
+                {
+                    throw jsi::JSError(runtime, "invalid publicKey length");
+                }
+
+                std::vector<uint8_t> ciphertext(crypto_kem_CIPHERTEXTBYTES);
+                std::vector<uint8_t> sharedSecret(crypto_kem_SHAREDSECRETBYTES);
+                int result = crypto_kem_enc(ciphertext.data(), sharedSecret.data(), publicKey.data(runtime));
+                throwOnBadResult(functionName, runtime, result);
+
+                auto object = jsi::Object(runtime);
+                object.setProperty(runtime, "ciphertext", arrayBufferAsObject(runtime, ciphertext));
+                object.setProperty(runtime, "sharedSecret", arrayBufferAsObject(runtime, sharedSecret));
+                sodium_memzero(sharedSecret.data(), sharedSecret.size());
+                return object;
+            });
+
+        jsiRuntime.global().setProperty(jsiRuntime, "jsi_crypto_kem_enc", std::move(jsi_crypto_kem_enc));
+
+        auto jsi_crypto_kem_dec = jsi::Function::createFromHostFunction(
+            jsiRuntime,
+            jsi::PropNameID::forUtf8(jsiRuntime, "jsi_crypto_kem_dec"),
+            2,
+            [](jsi::Runtime &runtime, const jsi::Value &thisValue, const jsi::Value *arguments, size_t count) -> jsi::Value
+            {
+                const std::string functionName = "crypto_kem_dec";
+
+                std::string ciphertextArgumentName = "ciphertext";
+                unsigned int ciphertextArgumentPosition = 0;
+                validateIsArrayBuffer(functionName, runtime, arguments[ciphertextArgumentPosition], ciphertextArgumentName, true);
+
+                std::string secretKeyArgumentName = "secretKey";
+                unsigned int secretKeyArgumentPosition = 1;
+                validateIsArrayBuffer(functionName, runtime, arguments[secretKeyArgumentPosition], secretKeyArgumentName, true);
+
+                auto ciphertext = arguments[ciphertextArgumentPosition].asObject(runtime).getArrayBuffer(runtime);
+                auto secretKey = arguments[secretKeyArgumentPosition].asObject(runtime).getArrayBuffer(runtime);
+                if (ciphertext.length(runtime) != crypto_kem_CIPHERTEXTBYTES)
+                {
+                    throw jsi::JSError(runtime, "invalid ciphertext length");
+                }
+                if (secretKey.length(runtime) != crypto_kem_SECRETKEYBYTES)
+                {
+                    throw jsi::JSError(runtime, "invalid privateKey length");
+                }
+
+                std::vector<uint8_t> sharedSecret(crypto_kem_SHAREDSECRETBYTES);
+                int result = crypto_kem_dec(sharedSecret.data(), ciphertext.data(runtime), secretKey.data(runtime));
+                throwOnBadResult(functionName, runtime, result);
+
+                jsi::Object returnBufferAsObject = arrayBufferAsObject(runtime, sharedSecret);
+                sodium_memzero(sharedSecret.data(), sharedSecret.size());
+                return returnBufferAsObject;
+            });
+
+        jsiRuntime.global().setProperty(jsiRuntime, "jsi_crypto_kem_dec", std::move(jsi_crypto_kem_dec));
+
         auto jsi_crypto_box_seed_keypair = jsi::Function::createFromHostFunction(
             jsiRuntime,
             jsi::PropNameID::forUtf8(jsiRuntime, "crypto_box_seed_keypair"),

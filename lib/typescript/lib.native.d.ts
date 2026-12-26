@@ -47,6 +47,15 @@ declare global {
         publicKey: ArrayBuffer;
         secretKey: ArrayBuffer;
     };
+    function jsi_crypto_kem_keypair(): {
+        publicKey: ArrayBuffer;
+        secretKey: ArrayBuffer;
+    };
+    function jsi_crypto_kem_enc(publicKey: ArrayBuffer): {
+        ciphertext: ArrayBuffer;
+        sharedSecret: ArrayBuffer;
+    };
+    function jsi_crypto_kem_dec(ciphertext: ArrayBuffer, secretKey: ArrayBuffer): ArrayBuffer;
     function jsi_crypto_box_seed_keypair(seed: ArrayBuffer): {
         publicKey: ArrayBuffer;
         secretKey: ArrayBuffer;
@@ -125,6 +134,16 @@ export declare function crypto_kdf_keygen(outputFormat?: Uint8ArrayOutputFormat 
 export declare function crypto_kdf_keygen(outputFormat: StringOutputFormat): string;
 export declare function crypto_box_keypair(outputFormat?: Uint8ArrayOutputFormat | null): KeyPair;
 export declare function crypto_box_keypair(outputFormat: StringOutputFormat): StringKeyPair;
+/** libsodium's default KEM, X-Wing: X25519 and ML-KEM-768 (libsodium 1.0.22). */
+export declare function crypto_kem_keypair(): {
+    publicKey: Uint8Array;
+    privateKey: Uint8Array;
+};
+export declare function crypto_kem_enc(publicKey: Uint8Array): {
+    ciphertext: Uint8Array;
+    sharedSecret: Uint8Array;
+};
+export declare function crypto_kem_dec(ciphertext: Uint8Array, privateKey: Uint8Array): Uint8Array;
 export declare function crypto_box_seed_keypair(seed: Uint8Array, outputFormat?: Uint8ArrayOutputFormat | null): KeyPair;
 export declare function crypto_box_seed_keypair(seed: Uint8Array, outputFormat: StringOutputFormat): StringKeyPair;
 export declare function crypto_sign_keypair(outputFormat?: Uint8ArrayOutputFormat | null): KeyPair;
@@ -175,6 +194,9 @@ declare const _default: {
     crypto_box_easy: typeof crypto_box_easy;
     crypto_box_seed_keypair: typeof crypto_box_seed_keypair;
     crypto_box_keypair: typeof crypto_box_keypair;
+    crypto_kem_dec: typeof crypto_kem_dec;
+    crypto_kem_enc: typeof crypto_kem_enc;
+    crypto_kem_keypair: typeof crypto_kem_keypair;
     crypto_box_NONCEBYTES: number;
     crypto_box_open_easy: typeof crypto_box_open_easy;
     crypto_box_PUBLICKEYBYTES: number;
