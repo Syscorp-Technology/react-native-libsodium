@@ -68,6 +68,15 @@ export declare let crypto_box_detached: typeof import("libsodium-wrappers").cryp
 export declare let crypto_box_easy: typeof import("libsodium-wrappers").crypto_box_easy;
 export declare let crypto_box_easy_afternm: typeof import("libsodium-wrappers").crypto_box_easy_afternm;
 export declare let crypto_box_keypair: typeof import("libsodium-wrappers").crypto_box_keypair;
+export declare let crypto_kem_dec: (ciphertext: Uint8Array, privateKey: Uint8Array) => Uint8Array;
+export declare let crypto_kem_enc: (publicKey: Uint8Array) => {
+    ciphertext: Uint8Array;
+    sharedSecret: Uint8Array;
+};
+export declare let crypto_kem_keypair: () => {
+    publicKey: Uint8Array;
+    privateKey: Uint8Array;
+};
 export declare let crypto_box_open_detached: typeof import("libsodium-wrappers").crypto_box_open_detached;
 export declare let crypto_box_open_easy: typeof import("libsodium-wrappers").crypto_box_open_easy;
 export declare let crypto_box_open_easy_afternm: typeof import("libsodium-wrappers").crypto_box_open_easy_afternm;
